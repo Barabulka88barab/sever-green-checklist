@@ -1,4 +1,4 @@
-const CACHE = 'sever-green-v1';
+const CACHE = 'sever-green-v2';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
