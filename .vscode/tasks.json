@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SEVER.GREEN: Push to GitHub",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/push-gh.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "SEVER.GREEN: Create Repo & Push",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/push-gh.ps1",
+        "-CreateIfMissing"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
