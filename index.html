@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#07111f" />
-  <title>SEVER.GREEN — Чек-лист обхода (Мурманск)</title>
+  <title>SEVER.GREEN — Маршрутный чек-лист (Мурманск)</title>
   <style>
     :root {
       --bg: #07111f;
@@ -25,12 +25,23 @@
       color: var(--text);
       padding: 16px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    .kicker { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 12px; line-height: 1.45; }
+    .cold-box {
+      background: rgba(56, 242, 176, 0.07);
+      border: 1px solid rgba(56, 242, 176, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .cold-box strong { color: var(--accent); }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -40,7 +51,7 @@
       border-radius: 12px;
       padding: 12px;
     }
-    .stat .n { font-size: 22px; font-weight: 700; }
+    .stat .n { font-size: 21px; font-weight: 700; }
     .stat .l { font-size: 12px; color: var(--muted); }
     .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     input, select, button {
@@ -64,7 +75,8 @@
     }
     .top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .title { font-weight: 700; font-size: 16px; }
-    .meta { color: var(--muted); font-size: 13px; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .logic { font-size: 13px; color: #cfe0f5; line-height: 1.4; }
     .tag {
       font-size: 12px;
       padding: 4px 10px;
@@ -73,6 +85,7 @@
       color: var(--accent);
       border: 1px solid rgba(56, 242, 176, 0.3);
       height: fit-content;
+      white-space: nowrap;
     }
     .statuses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .st-btn { padding: 9px 6px; font-size: 12px; border-radius: 9px; opacity: 0.72; }
@@ -81,6 +94,11 @@
     .st-think { color: var(--warn); }
     .st-no { color: var(--bad); }
     .st-none { color: var(--muted); }
+    .row-2 { display: grid; grid-template-columns: 180px 1fr; gap: 8px; }
+    @media (max-width: 640px) {
+      .row-2 { grid-template-columns: 1fr; }
+      .statuses { grid-template-columns: repeat(2, 1fr); }
+    }
     textarea {
       width: 100%;
       min-height: 54px;
@@ -96,24 +114,31 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>SEVER.GREEN — Чек-лист обхода (24 точки)</h1>
-    <div class="sub">Проба: 9 порций (3×3) на точку · Офлайн-сохранение на планшете</div>
+    <div class="kicker">SEVER.GREEN · Г. МУРМАНСК · КРАТЧАЙШИЙ ОБХОД ПО ВОЛНАМ</div>
+    <h1>Маршрутный чек-лист обхода партнёров</h1>
+    <div class="sub">
+      24 целевые точки (йога, фитнес, кофейни, эко-лавки) · Пробник: 3×3 (9 порций) на точку · Всего: 216 порций (6,48 л) · Опт: 60–80 ₽
+    </div>
+
+    <div class="cold-box">
+      <strong>Холодовая цепь:</strong> лёд в зип-пакетах/контейнере на дно и поверх коробок START (60×60×100 мм), пустоты закрывать полотенцем. Держите 1 контрольный кубик льда в отдельном пакете. Спрашивайте управляющего, шеф-бариста или закупщика; контрольный звонок — через 3–4 дня.
+    </div>
 
     <div class="stats" id="stats"></div>
 
     <div class="bar">
-      <input id="q" placeholder="Поиск по точке, категории или маршруту..." style="flex:1;min-width:200px" />
+      <input id="q" placeholder="Поиск по коду (1-1), точке, улице или телефону..." style="flex:1;min-width:220px" />
       <select id="waveFilter">
-        <option value="all">Все волны</option>
-        <option value="1">Волна 1 (йога)</option>
-        <option value="2">Волна 2 (фитнес)</option>
-        <option value="3">Волна 3 (кофейни и эко)</option>
+        <option value="all">Все волны (24)</option>
+        <option value="1">Волна 1 · Йога (5 · 45 порций)</option>
+        <option value="2">Волна 2 · Фитнес (10 · 90 порций)</option>
+        <option value="3">Волна 3 · Кофейни и эко (9 · 81 порция)</option>
       </select>
       <select id="statusFilter">
         <option value="all">Все статусы</option>
-        <option value="yes">Согласился</option>
-        <option value="think">Думает</option>
-        <option value="no">Отказался</option>
+        <option value="yes">Тест / Согласие</option>
+        <option value="think">Думают</option>
+        <option value="no">Отказ</option>
         <option value="none">Не заходил</option>
       </select>
       <button type="button" onclick="exportJson()">Экспорт JSON</button>
@@ -126,17 +151,45 @@
   </div>
 
 <script>
-const STORAGE_KEY = 'sever_green_checklist_v1';
+const STORAGE_KEY = 'sever_green_checklist_v2';
 const PORTIONS_PER_POINT = 9;
 
+const WAVE_META = {
+  1: 'Волна 1 · Йога-студии (5 точек · 45 порций / 1,35 л) — Воровского → К. Маркса → Челюскинцев → Советская → Папанина',
+  2: 'Волна 2 · Фитнес-клубы (10 точек · 90 порций / 2,70 л) — Полярные Зори → Буркова → Кольский → Сполохи → Гвардейская → Хлобыстова → Верхне-Ростинское',
+  3: 'Волна 3 · Кофейни и эко-лавки (9 точек · 81 порция / 2,43 л) — Профсоюзов → Ленина → Папанина → Героев-североморцев'
+};
+
 const POINTS = [
-  ...Array.from({ length: 5 }, (_, i) => ({ id: i + 1, wave: 1, cat: 'Йога', name: `Йога-студия #${i + 1}`, addr: `Мурманск · Волна 1, шаг ${i + 1}` })),
-  ...Array.from({ length: 10 }, (_, i) => ({ id: i + 6, wave: 2, cat: 'Фитнес', name: `Фитнес-клуб #${i + 1}`, addr: `Мурманск · Волна 2, шаг ${i + 1}` })),
-  ...Array.from({ length: 6 }, (_, i) => ({ id: i + 16, wave: 3, cat: 'Кофейня', name: `Кофейня #${i + 1}`, addr: `Мурманск · Волна 3, шаг ${i + 1}` })),
-  ...Array.from({ length: 3 }, (_, i) => ({ id: i + 22, wave: 3, cat: 'Эко-лавка', name: `Эко-лавка #${i + 1}`, addr: `Мурманск · Волна 3, шаг ${i + 1}` }))
+  { id: '1-1', wave: 1, cat: 'Йога', name: 'Yoga Studio «Shanti»', addr: 'ул. Воровского, 13/4 · +7 931 801-19-31', logic: 'Старт с центра: компактная студия йоги, удобно зайти напрямую к руководителю на дегустацию.' },
+  { id: '1-2', wave: 1, cat: 'Йога', name: 'Yoga Studio Jaya (Джая)', addr: 'ул. Карла Маркса, 16 · +7 815 270-78-88', logic: 'Соседний квартал от «Shanti». Утренняя/вечерняя ЗОЖ-аудитория: наборы START/WEEK и шоты после практики.' },
+  { id: '1-3', wave: 1, cat: 'Йога', name: 'Sadkhana (Садхана)', addr: 'ул. Челюскинцев, 18/20 · +7 815 242-00-55', logic: 'Уже продают «полезные эликсиры» и коврики — есть готовый процесс продаж клиентам.' },
+  { id: '1-4', wave: 1, cat: 'Йога', name: 'Namaste (Намастэ)', addr: 'Советская ул., 21 · +7 815 275-05-55', logic: 'Центр йоги, медитации и речи. Осознанная аудитория под детокс и утренние ритуалы.' },
+  { id: '1-5', wave: 1, cat: 'Йога', name: 'Yogin (Йогин)', addr: 'ул. Папанина, 21 · +7 815 270-14-92', logic: 'Финиш волны на Папанина (9:00–22:00). Замороженный запас и мини-наборы с собой.' },
+
+  { id: '2-1', wave: 2, cat: 'Фитнес', name: 'Elit Fitnes', addr: 'ул. Полярные Зори, 62 · +7 815 244-98-98', logic: 'Клуб с барной зоной; удобно начать объезд залов с дегустации для тренеров и клиентов.' },
+  { id: '2-2', wave: 2, cat: 'Фитнес', name: 'Nord Gym', addr: 'ул. Капитана Буркова, 32 · +7 815 221-42-14', logic: 'Кафе на 1 этаже, высокий трафик. Подходит опт 60–80 ₽ или замороженные соусники (1 770 ₽/мес.).' },
+  { id: '2-3', wave: 2, cat: 'Фитнес', name: 'Омега фитнес', addr: 'ул. Зои Космодемьянской, 5 · +7 815 240-00-44', logic: 'По пути на Кольский проспект. Тест наборов START (290 ₽) и сбор отзывов постоянных гостей.' },
+  { id: '2-4', wave: 2, cat: 'Фитнес', name: 'Fresh Life', addr: 'просп. Кольский, 135 · +7 815 277-70-01', logic: 'Собственный бар (энергетики, протеиновые коктейли) — готовая точка для шотов и добавок в смузи.' },
+  { id: '2-5', wave: 2, cat: 'Фитнес', name: '«Наша Планета»', addr: 'ул. Сполохи, 4 · +7 815 269-06-90', logic: 'Один адрес с Bright Fit — закрывайте оба клуба за одну остановку (наборы 3/7/10 порций).' },
+  { id: '2-6', wave: 2, cat: 'Фитнес', name: 'Bright Fit', addr: 'ул. Сполохи, 4 · +7 815 255-02-56', logic: 'Второй клуб на Сполохи, 4: функциональные шоты в барной зоне для молодой аудитории.' },
+  { id: '2-7', wave: 2, cat: 'Фитнес', name: 'XFIT Мурманск', addr: 'Гвардейская ул., 1а · +7 815 255-11-11', logic: 'Рядом со Сполохи. Крупный сетевой клуб — стабильные объёмы через управляющего баром.' },
+  { id: '2-8', wave: 2, cat: 'Фитнес', name: 'Energy Port', addr: 'ул. Героев Рыбачьего, 2 · +7 815 220-20-60', logic: 'Северный куст залов: пост-тренировочный зелёный бустер для утреннего потока.' },
+  { id: '2-9', wave: 2, cat: 'Фитнес', name: '«Фитнес мастер»', addr: 'ул. Хлобыстова, 41А, 2 эт. · +7 815 270-70-23', logic: 'Спортивный центр по пути на юг/восток: опт и наборы на ресепшене.' },
+  { id: '2-10', wave: 2, cat: 'Фитнес', name: 'S-Terminal', addr: 'Верхне-Ростинское ш., 17 · +7 815 242-15-32', logic: 'Завершение волны: порционные шоты и замороженный запас без списаний.' },
+
+  { id: '3-1', wave: 3, cat: 'Кофейня', name: 'Белый Кролик', addr: 'ул. Профсоюзов, 20 · +7 815 255-77-77', logic: 'Старт с Профсоюзов: зелёный детокс-шот в меню в сезон полярной ночи.' },
+  { id: '3-2', wave: 3, cat: 'Кофейня', name: 'Stereocoffee', addr: 'ул. Профсоюзов, 24 · +7 960 026-00-00', logic: 'Соседний дом. Специализированная кофейня — открыты к авторским позициям.' },
+  { id: '3-3', wave: 3, cat: 'Кофейня', name: 'Кофейня #1', addr: 'пр. Ленина, 48 · +7 815 260-15-85', logic: 'Выход на пр. Ленина: утренний поток на напитки и тонизирующие добавки.' },
+  { id: '3-4', wave: 3, cat: 'Кофейня', name: 'Surf Coffee x Arctic Ocean', addr: 'просп. Ленина, 61 · +7 921 158-11-81', logic: 'Вверх по Ленина: сезонный зелёный бустер в смузи или соки для молодой аудитории.' },
+  { id: '3-5', wave: 3, cat: 'Кофейня', name: 'StartUp Coffee', addr: 'пр. Ленина, 67 · +7 815 256-02-01', logic: 'Рядом с Surf Coffee: утренние шоты и заморозка без ежедневного списания.' },
+  { id: '3-6', wave: 3, cat: 'Эко-лавка', name: 'ЭКО-маркет «Дари»', addr: 'пр. Ленина, 32 (Мурманск Молл, 4 эт.) · +7 953 758-38-55', logic: 'Локальное позиционирование «Мурманск / SEVER.GREEN» и розничные коробки.' },
+  { id: '3-7', wave: 3, cat: 'Эко-лавка', name: 'Иррион', addr: 'пр. Ленина, 94 · +7 815 223-01-54', logic: 'Магазин ЗОЖ: аудитория, готовая покупать функциональные продукты курсом.' },
+  { id: '3-8', wave: 3, cat: 'Эко-лавка', name: 'ЭкоСевер', addr: 'ул. Папанина, 47 · уточнить тел. на месте', logic: 'Сворот на Папанина: местная эко-продукция и заморозка на месяц.' },
+  { id: '3-9', wave: 3, cat: 'Кофейня', name: 'Кофейня #1 Мореход', addr: 'пр-т Героев североморцев, 9 · +7 815 260-15-85', logic: 'Финиш волны: филиал сети — масштабирование при успехе на Ленина, 48.' }
 ];
 
-const STATUS_LABELS = { yes: 'Согласился', think: 'Думает', no: 'Отказался', none: 'Не заходил' };
+const STATUS_LABELS = { yes: 'Тест / Согласие', think: 'Думают', no: 'Отказ', none: 'Не заходил' };
 let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 
 function save() {
@@ -150,6 +203,11 @@ function setStatus(id, status) {
   renderList();
 }
 
+function setDate(id, date) {
+  state[id] = { ...(state[id] || {}), date, updatedAt: new Date().toISOString() };
+  save();
+}
+
 function setNote(id, note) {
   state[id] = { ...(state[id] || {}), note, updatedAt: new Date().toISOString() };
   save();
@@ -161,10 +219,10 @@ function renderStats() {
   const done = POINTS.length - counts.none;
   document.getElementById('stats').innerHTML = `
     <div class="stat"><div class="n">${done}/${POINTS.length}</div><div class="l">Обойдено точек</div></div>
-    <div class="stat"><div class="n">${counts.yes}</div><div class="l">Согласились</div></div>
+    <div class="stat"><div class="n">${counts.yes}</div><div class="l">Тест / Согласие</div></div>
     <div class="stat"><div class="n">${counts.think}</div><div class="l">Думают</div></div>
-    <div class="stat"><div class="n">${counts.no}</div><div class="l">Отказы</div></div>
-    <div class="stat"><div class="n">${done * PORTIONS_PER_POINT}/${POINTS.length * PORTIONS_PER_POINT}</div><div class="l">Пробных порций</div></div>
+    <div class="stat"><div class="n">${counts.no}</div><div class="l">Отказ</div></div>
+    <div class="stat"><div class="n">${done * PORTIONS_PER_POINT}/216</div><div class="l">Порций (6,48 л макс.)</div></div>
   `;
 }
 
@@ -177,30 +235,41 @@ function renderList() {
     const st = state[p.id]?.status || 'none';
     if (wf !== 'all' && String(p.wave) !== wf) return false;
     if (sf !== 'all' && st !== sf) return false;
-    if (q && !`${p.name} ${p.cat} ${p.addr}`.toLowerCase().includes(q)) return false;
+    if (q && !`${p.id} ${p.name} ${p.cat} ${p.addr} ${p.logic}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
+  let lastWave = null;
   document.getElementById('list').innerHTML = rows.map(p => {
+    const waveHeader = (wf === 'all' && p.wave !== lastWave)
+      ? `<div class="meta" style="color:var(--accent);font-weight:700;padding-top:6px">${WAVE_META[p.wave]}</div>`
+      : '';
+    lastWave = p.wave;
+
     const item = state[p.id] || {};
     const st = item.status || 'none';
     return `
+      ${waveHeader}
       <div class="card">
         <div class="top">
           <div>
-            <div class="title">${p.id}. ${p.name}</div>
+            <div class="title">${p.id} · ${p.name}</div>
             <div class="meta">${p.addr}</div>
           </div>
           <div class="tag">Волна ${p.wave} · ${p.cat}</div>
         </div>
+        <div class="logic">${p.logic}</div>
         <div class="statuses">
           ${['yes', 'think', 'no', 'none'].map(k => `
-            <button type="button" class="st-btn st-${k} ${st === k ? 'active' : ''}" onclick="setStatus(${p.id}, '${k}')">
+            <button type="button" class="st-btn st-${k} ${st === k ? 'active' : ''}" onclick="setStatus('${p.id}', '${k}')">
               ${STATUS_LABELS[k]}
             </button>
           `).join('')}
         </div>
-        <textarea placeholder="ЛПР, телефон, реакция на пробу, когда вернуться..." onchange="setNote(${p.id}, this.value)">${item.note || ''}</textarea>
+        <div class="row-2">
+          <input type="date" value="${item.date || ''}" onchange="setDate('${p.id}', this.value)" title="Дата визита / контрольного звонка" />
+          <textarea placeholder="Контакт, ЛПР, реакция на пробу, звонок через 3–4 дня..." onchange="setNote('${p.id}', this.value)">${item.note || ''}</textarea>
+        </div>
       </div>
     `;
   }).join('');
@@ -237,11 +306,11 @@ function importJson(ev) {
 }
 
 function exportCsv() {
-  const rows = [['id', 'wave', 'category', 'name', 'status', 'note', 'updatedAt']];
+  const rows = [['step', 'wave', 'category', 'name', 'addr', 'status', 'date', 'note', 'updatedAt']];
   POINTS.forEach(p => {
     const item = state[p.id] || {};
     rows.push([
-      p.id, p.wave, p.cat, p.name, item.status || 'none',
+      p.id, p.wave, p.cat, p.name, p.addr, item.status || 'none', item.date || '',
       (item.note || '').replace(/"/g, '""'), item.updatedAt || ''
     ]);
   });
