@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#07111f" />
+  <title>SEVER.GREEN — Чек-лист обхода (Мурманск)</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0e1e34;
+      --panel-2: #142b4a;
+      --text: #eaf3ff;
+      --muted: #8ea7c7;
+      --accent: #38f2b0;
+      --warn: #ffc857;
+      --bad: #ff5c77;
+      --line: rgba(255, 255, 255, 0.11);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #102642, var(--bg) 60%);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat .n { font-size: 22px; font-weight: 700; }
+    .stat .l { font-size: 12px; color: var(--muted); }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    input, select, button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    button { cursor: pointer; }
+    button:hover { background: var(--panel-2); }
+    .list { display: grid; gap: 10px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .title { font-weight: 700; font-size: 16px; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 242, 176, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 242, 176, 0.3);
+      height: fit-content;
+    }
+    .statuses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .st-btn { padding: 9px 6px; font-size: 12px; border-radius: 9px; opacity: 0.72; }
+    .st-btn.active { opacity: 1; font-weight: 700; outline: 2px solid currentColor; }
+    .st-yes { color: var(--accent); }
+    .st-think { color: var(--warn); }
+    .st-no { color: var(--bad); }
+    .st-none { color: var(--muted); }
+    textarea {
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>SEVER.GREEN — Чек-лист обхода (24 точки)</h1>
+    <div class="sub">Проба: 9 порций (3×3) на точку · Офлайн-сохранение на планшете</div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="bar">
+      <input id="q" placeholder="Поиск по точке, категории или маршруту..." style="flex:1;min-width:200px" />
+      <select id="waveFilter">
+        <option value="all">Все волны</option>
+        <option value="1">Волна 1 (йога)</option>
+        <option value="2">Волна 2 (фитнес)</option>
+        <option value="3">Волна 3 (кофейни и эко)</option>
+      </select>
+      <select id="statusFilter">
+        <option value="all">Все статусы</option>
+        <option value="yes">Согласился</option>
+        <option value="think">Думает</option>
+        <option value="no">Отказался</option>
+        <option value="none">Не заходил</option>
+      </select>
+      <button type="button" onclick="exportJson()">Экспорт JSON</button>
+      <button type="button" onclick="document.getElementById('importFile').click()">Импорт JSON</button>
+      <input id="importFile" type="file" accept="application/json" hidden onchange="importJson(event)" />
+      <button type="button" onclick="exportCsv()">CSV</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+
+<script>
+const STORAGE_KEY = 'sever_green_checklist_v1';
+const PORTIONS_PER_POINT = 9;
+
+const POINTS = [
+  ...Array.from({ length: 5 }, (_, i) => ({ id: i + 1, wave: 1, cat: 'Йога', name: `Йога-студия #${i + 1}`, addr: `Мурманск · Волна 1, шаг ${i + 1}` })),
+  ...Array.from({ length: 10 }, (_, i) => ({ id: i + 6, wave: 2, cat: 'Фитнес', name: `Фитнес-клуб #${i + 1}`, addr: `Мурманск · Волна 2, шаг ${i + 1}` })),
+  ...Array.from({ length: 6 }, (_, i) => ({ id: i + 16, wave: 3, cat: 'Кофейня', name: `Кофейня #${i + 1}`, addr: `Мурманск · Волна 3, шаг ${i + 1}` })),
+  ...Array.from({ length: 3 }, (_, i) => ({ id: i + 22, wave: 3, cat: 'Эко-лавка', name: `Эко-лавка #${i + 1}`, addr: `Мурманск · Волна 3, шаг ${i + 1}` }))
+];
+
+const STATUS_LABELS = { yes: 'Согласился', think: 'Думает', no: 'Отказался', none: 'Не заходил' };
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderStats();
+}
+
+function setStatus(id, status) {
+  state[id] = { ...(state[id] || {}), status, updatedAt: new Date().toISOString() };
+  save();
+  renderList();
+}
+
+function setNote(id, note) {
+  state[id] = { ...(state[id] || {}), note, updatedAt: new Date().toISOString() };
+  save();
+}
+
+function renderStats() {
+  const counts = { yes: 0, think: 0, no: 0, none: 0 };
+  POINTS.forEach(p => counts[state[p.id]?.status || 'none']++);
+  const done = POINTS.length - counts.none;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="n">${done}/${POINTS.length}</div><div class="l">Обойдено точек</div></div>
+    <div class="stat"><div class="n">${counts.yes}</div><div class="l">Согласились</div></div>
+    <div class="stat"><div class="n">${counts.think}</div><div class="l">Думают</div></div>
+    <div class="stat"><div class="n">${counts.no}</div><div class="l">Отказы</div></div>
+    <div class="stat"><div class="n">${done * PORTIONS_PER_POINT}/${POINTS.length * PORTIONS_PER_POINT}</div><div class="l">Пробных порций</div></div>
+  `;
+}
+
+function renderList() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const wf = document.getElementById('waveFilter').value;
+  const sf = document.getElementById('statusFilter').value;
+
+  const rows = POINTS.filter(p => {
+    const st = state[p.id]?.status || 'none';
+    if (wf !== 'all' && String(p.wave) !== wf) return false;
+    if (sf !== 'all' && st !== sf) return false;
+    if (q && !`${p.name} ${p.cat} ${p.addr}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById('list').innerHTML = rows.map(p => {
+    const item = state[p.id] || {};
+    const st = item.status || 'none';
+    return `
+      <div class="card">
+        <div class="top">
+          <div>
+            <div class="title">${p.id}. ${p.name}</div>
+            <div class="meta">${p.addr}</div>
+          </div>
+          <div class="tag">Волна ${p.wave} · ${p.cat}</div>
+        </div>
+        <div class="statuses">
+          ${['yes', 'think', 'no', 'none'].map(k => `
+            <button type="button" class="st-btn st-${k} ${st === k ? 'active' : ''}" onclick="setStatus(${p.id}, '${k}')">
+              ${STATUS_LABELS[k]}
+            </button>
+          `).join('')}
+        </div>
+        <textarea placeholder="ЛПР, телефон, реакция на пробу, когда вернуться..." onchange="setNote(${p.id}, this.value)">${item.note || ''}</textarea>
+      </div>
+    `;
+  }).join('');
+}
+
+function download(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportJson() {
+  download('sever-green-checklist.json', JSON.stringify(state, null, 2), 'application/json');
+}
+
+function importJson(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      if (parsed && typeof parsed === 'object') {
+        state = parsed;
+        save();
+        renderList();
+      }
+    } catch (_) {}
+  };
+  reader.readAsText(file);
+}
+
+function exportCsv() {
+  const rows = [['id', 'wave', 'category', 'name', 'status', 'note', 'updatedAt']];
+  POINTS.forEach(p => {
+    const item = state[p.id] || {};
+    rows.push([
+      p.id, p.wave, p.cat, p.name, item.status || 'none',
+      (item.note || '').replace(/"/g, '""'), item.updatedAt || ''
+    ]);
+  });
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  download('sever-green-checklist.csv', csv, 'text/csv;charset=utf-8');
+}
+
+['q', 'waveFilter', 'statusFilter'].forEach(id =>
+  document.getElementById(id).addEventListener('input', renderList)
+);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+renderStats();
+renderList();
+</script>
+</body>
+</html>
